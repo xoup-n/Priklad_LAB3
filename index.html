@@ -9,6 +9,11 @@
     h1 { font-size: 22px; }
     .controls { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
     select, button { padding: 6px 10px; font-size: 14px; }
+    fieldset.cities { width: 100%; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; padding: 8px 12px; margin: 0; }
+    fieldset.cities legend { padding: 0 6px; font-size: 14px; }
+    .city-options { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 8px; }
+    .city-options label { font-size: 14px; cursor: pointer; white-space: nowrap; }
+    .city-actions { display: flex; gap: 8px; }
     .status { padding: 8px 12px; background: #eef3ff; border-radius: 4px; margin-bottom: 12px; }
     .status.error { background: #ffe9e9; color: #a00; }
     ul { padding-left: 20px; }
@@ -19,9 +24,15 @@
   <h1>Користувачі з JSONPlaceholder</h1>
 
   <div class="controls">
-    <label>Місто:
-      <select id="city-select"></select>
-    </label>
+    <fieldset class="cities">
+      <legend>Міста (можна обрати декілька)</legend>
+      <div id="city-options" class="city-options"></div>
+      <div class="city-actions">
+        <button id="select-all-btn" type="button">Вибрати всі</button>
+        <button id="clear-btn" type="button">Скинути вибір</button>
+      </div>
+    </fieldset>
+
     <label>Сортування за ім'ям:
       <select id="sort-select">
         <option value="asc">А → Я</option>
