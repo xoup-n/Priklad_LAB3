@@ -1,5 +1,3 @@
-
-
 import { fetchUsers, ApiError } from './api.js';
 import {
   filterByCity,
@@ -13,9 +11,11 @@ const DEFAULT_CITY = 'Gwenborough';
 
 const listEl = document.getElementById('user-list');
 const statusEl = document.getElementById('status');
-const citySelect = document.getElementById('city-select');
+const cityOptionsEl = document.getElementById('city-options');
 const sortSelect = document.getElementById('sort-select');
 const reloadBtn = document.getElementById('reload-btn');
+const selectAllBtn = document.getElementById('select-all-btn');
+const clearBtn = document.getElementById('clear-btn');
 
 let allUsers = [];
 
@@ -24,17 +24,23 @@ function setStatus(message, isError = false) {
   statusEl.className = isError ? 'status error' : 'status';
 }
 
+function getCheckboxes() {
+  return [...cityOptionsEl.querySelectorAll('input[type="checkbox"]')];
+}
+
+function getSelectedCities() {
+  return getCheckboxes().filter((cb) => cb.checked).map((cb) => cb.value);
+}
+
 function render() {
-  const filtered = filterByCity(allUsers, citySelect.value);
+  const selected = getSelectedCities();
+  const filtered = filterByCity(allUsers, selected);
   const sorted = sortByName(filtered, sortSelect.value);
   const result = simplifyUsers(sorted);
 
-
-  console.log(
-    `Місто: ${citySelect.value || 'усі'}, користувачів: ${result.length}`
-  );
+  const cityLabel = selected.length ? selected.join(', ') : 'усі';
+  console.log(`Міста: ${cityLabel}, користувачів: ${result.length}`);
   console.table(result);
-
 
   listEl.innerHTML = '';
   if (result.length === 0) {
@@ -46,19 +52,24 @@ function render() {
     li.textContent = formatUser(user);
     listEl.appendChild(li);
   });
-  setStatus(`Знайдено користувачів: ${result.length}`);
+
+  const suffix = selected.length
+    ? ` (міст обрано: ${selected.length})`
+    : ' (місто не обрано — показано всі)';
+  setStatus(`Знайдено користувачів: ${result.length}${suffix}`);
 }
 
 function fillCities() {
-  citySelect.innerHTML = '';
-  const all = new Option('Усі міста', '');
-  citySelect.add(all);
+  cityOptionsEl.innerHTML = '';
   getUniqueCities(allUsers).forEach((city) => {
-    citySelect.add(new Option(city, city));
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = city;
+    checkbox.checked = city === DEFAULT_CITY;
+    label.append(checkbox, ' ', city);
+    cityOptionsEl.appendChild(label);
   });
-  citySelect.value = getUniqueCities(allUsers).includes(DEFAULT_CITY)
-    ? DEFAULT_CITY
-    : '';
 }
 
 async function init() {
@@ -81,8 +92,16 @@ async function init() {
   }
 }
 
-citySelect.addEventListener('change', render);
+cityOptionsEl.addEventListener('change', render);
 sortSelect.addEventListener('change', render);
 reloadBtn.addEventListener('click', init);
+selectAllBtn.addEventListener('click', () => {
+  getCheckboxes().forEach((cb) => (cb.checked = true));
+  render();
+});
+clearBtn.addEventListener('click', () => {
+  getCheckboxes().forEach((cb) => (cb.checked = false));
+  render();
+});
 
 init();
